@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DragEvent } from 'react';
+import Image from 'next/image';
 import { getBridge, Account, Group } from '@/lib/bridge';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -216,7 +217,6 @@ export default function App() {
 
   useEffect(() => {
     const matchMedia = window.matchMedia('(prefers-color-scheme: dark)');
-    setIsDarkMode(matchMedia.matches);
     const handleChange = (e: MediaQueryListEvent) => setIsDarkMode(e.matches);
     matchMedia.addEventListener('change', handleChange);
 
@@ -242,20 +242,23 @@ export default function App() {
   }, [expandedGroupIds]);
 
   useEffect(() => {
-    setAvatars(prev => {
-      let changed = false;
-      const next = { ...prev };
-      for (const account of visibleAccounts) {
-        if (!next[account.Id]) {
-          const stored = localStorage.getItem('avatar_' + account.Id);
-          if (stored) {
-            next[account.Id] = stored;
-            changed = true;
+    const loadAvatars = () => {
+      setAvatars(prev => {
+        let changed = false;
+        const next = { ...prev };
+        for (const account of visibleAccounts) {
+          if (!next[account.Id]) {
+            const stored = localStorage.getItem('avatar_' + account.Id);
+            if (stored) {
+              next[account.Id] = stored;
+              changed = true;
+            }
           }
         }
-      }
-      return changed ? next : prev;
-    });
+        return changed ? next : prev;
+      });
+    };
+    loadAvatars();
   }, [visibleAccountIds, visibleAccounts]);
 
   const toggleTheme = () => {
@@ -809,7 +812,7 @@ export default function App() {
                                             : 'overflow-visible drop-shadow-xl'
                                         }`}>
                                           {avatar ? (
-                                            <img src={avatar} alt="Avatar" className="w-full h-full object-cover" />
+                                            <Image src={avatar} alt="Avatar" fill className="object-cover" />
                                           ) : (
                                             <div className="flex items-center justify-center h-full w-full">
                                               <KLogoBrand isActive={isActive} isDarkMode={isDarkMode} />
